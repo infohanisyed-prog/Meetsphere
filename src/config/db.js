@@ -32,7 +32,10 @@ async function initializeDatabase() {
                 database: process.env.DB_NAME,
                 password: process.env.DB_PASSWORD,
                 port: Number(process.env.DB_PORT) || 5432,
-                connectionTimeoutMillis: 1500
+               ssl: {
+    rejectUnauthorized: false
+},
+connectionTimeoutMillis: 5000
             });
 
             pgPool.on("error", (err) => {
