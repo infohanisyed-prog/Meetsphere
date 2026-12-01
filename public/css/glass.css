@@ -1,0 +1,798 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
+
+/* ==========================================================================
+   MeetSphere — Unified Glassmorphism Design System
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Canvas & Ambient Light */
+  --bg-canvas: #060913;
+  --bg-canvas-alt: #0b1122;
+  --orb-primary: rgba(99, 102, 241, 0.24);
+  --orb-secondary: rgba(56, 189, 248, 0.17);
+  --orb-tertiary: rgba(168, 85, 247, 0.18);
+  --grid-line: rgba(148, 163, 184, 0.045);
+
+  /* Frosted Glass Surfaces */
+  --glass-1: rgba(15, 23, 42, 0.56);
+  --glass-2: rgba(22, 33, 58, 0.68);
+  --glass-3: rgba(30, 44, 76, 0.78);
+  --glass-inset: rgba(7, 11, 24, 0.52);
+  --glass-hover: rgba(255, 255, 255, 0.08);
+  --glass-active: rgba(255, 255, 255, 0.12);
+
+  /* Specular Borders & Shadows */
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-border-strong: rgba(255, 255, 255, 0.2);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --shadow-glass: 0 20px 50px rgba(2, 6, 23, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --shadow-soft: 0 10px 28px rgba(2, 6, 23, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow-glow: 0 10px 30px rgba(99, 102, 241, 0.36);
+  --backdrop-blur: blur(22px) saturate(165%);
+  --backdrop-blur-strong: blur(30px) saturate(180%);
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+
+  /* Brand & Semantic Accents */
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-cyan: #38bdf8;
+  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #38bdf8 100%);
+  --accent-btn: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-ring: rgba(99, 102, 241, 0.35);
+
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.15);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --danger: #fb7185;
+  --danger-solid: #e11d48;
+  --danger-soft: rgba(251, 113, 133, 0.16);
+
+  /* Radii & Layout */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+  --container-max: 1200px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #eef2ff;
+  --bg-canvas-alt: #f8fafc;
+  --orb-primary: rgba(99, 102, 241, 0.18);
+  --orb-secondary: rgba(14, 165, 233, 0.15);
+  --orb-tertiary: rgba(168, 85, 247, 0.13);
+  --grid-line: rgba(15, 23, 42, 0.04);
+
+  --glass-1: rgba(255, 255, 255, 0.66);
+  --glass-2: rgba(255, 255, 255, 0.8);
+  --glass-3: rgba(255, 255, 255, 0.92);
+  --glass-inset: rgba(241, 245, 249, 0.78);
+  --glass-hover: rgba(15, 23, 42, 0.05);
+  --glass-active: rgba(15, 23, 42, 0.09);
+
+  --glass-border: rgba(15, 23, 42, 0.09);
+  --glass-border-strong: rgba(15, 23, 42, 0.16);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-glass: 0 18px 44px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-glow: 0 10px 26px rgba(79, 70, 229, 0.25);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.11);
+  --accent-ring: rgba(79, 70, 229, 0.24);
+
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.12);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.13);
+  --danger: #e11d48;
+  --danger-solid: #be123c;
+  --danger-soft: rgba(225, 29, 72, 0.11);
+}
+
+/* ==========================================================================
+   Reset & Base Canvas
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  background-image: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-alt) 100%);
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Ambient Glassmorphism Background Layer */
+.ms-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ms-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.ms-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+  animation: orbFloat 22s ease-in-out infinite alternate;
+}
+
+.ms-orb-1 {
+  width: 560px;
+  height: 560px;
+  top: -180px;
+  left: -120px;
+  background: var(--orb-primary);
+}
+
+.ms-orb-2 {
+  width: 500px;
+  height: 500px;
+  top: 12%;
+  right: -140px;
+  background: var(--orb-secondary);
+  animation-delay: -7s;
+}
+
+.ms-orb-3 {
+  width: 460px;
+  height: 460px;
+  bottom: -160px;
+  left: 28%;
+  background: var(--orb-tertiary);
+  animation-delay: -13s;
+}
+
+@keyframes orbFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, -24px, 0) scale(1.07); }
+}
+
+/* ==========================================================================
+   Layout & Glass Surfaces
+   ========================================================================== */
+
+.ms-container {
+  width: min(var(--container-max), calc(100% - 36px));
+  margin-inline: auto;
+}
+
+.glass-card {
+  background: var(--glass-1);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-lg);
+}
+
+.glass-card-elevated {
+  background: var(--glass-2);
+  backdrop-filter: var(--backdrop-blur-strong);
+  -webkit-backdrop-filter: var(--backdrop-blur-strong);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-xl);
+}
+
+.glass-subtle {
+  background: var(--glass-inset);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+.text-gradient {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Unified Glass Navigation Bar
+   ========================================================================== */
+
+.ms-navbar-wrap {
+  position: sticky;
+  top: 14px;
+  z-index: 60;
+  padding-inline: 18px;
+  margin-bottom: 24px;
+}
+
+.ms-navbar {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 16px 11px 18px;
+  background: var(--glass-2);
+  backdrop-filter: var(--backdrop-blur-strong);
+  -webkit-backdrop-filter: var(--backdrop-blur-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+}
+
+.ms-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.ms-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.ms-brand-mark svg {
+  width: 19px;
+  height: 19px;
+}
+
+.ms-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ms-nav-link {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.ms-nav-link:hover {
+  color: var(--text-primary);
+  background: var(--glass-hover);
+}
+
+.ms-nav-link.active {
+  color: var(--text-primary);
+  background: var(--glass-active);
+  font-weight: 600;
+}
+
+.ms-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ms-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-inset);
+  border: 1px solid var(--glass-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ms-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--accent-gradient);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--accent-btn);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: var(--shadow-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-glass {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-specular);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.btn-glass:hover:not(:disabled) {
+  background: var(--glass-active);
+  border-color: var(--glass-border-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(251, 113, 133, 0.28);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-solid);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.btn-danger-solid {
+  background: var(--danger-solid);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 22px rgba(225, 29, 72, 0.35);
+}
+
+.btn-pill {
+  border-radius: var(--radius-pill);
+}
+
+.btn-sm {
+  padding: 7px 13px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+.btn-lg {
+  padding: 13px 24px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+}
+
+/* ==========================================================================
+   Inputs & Form Elements
+   ========================================================================== */
+
+.ms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.ms-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ms-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-inset);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.ms-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.ms-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.ms-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ms-input-has-icon {
+  padding-left: 40px;
+}
+
+.ms-input-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.ms-input-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ms-input-suffix {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ms-input-suffix:hover {
+  color: var(--text-primary);
+  background: var(--glass-hover);
+}
+
+/* ==========================================================================
+   Badges & Status Pills
+   ========================================================================== */
+
+.ms-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--glass-hover);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+}
+
+.ms-badge-accent {
+  background: var(--accent-soft);
+  border-color: rgba(99, 102, 241, 0.3);
+  color: var(--accent-cyan);
+}
+
+:root[data-theme="light"] .ms-badge-accent {
+  color: var(--accent);
+}
+
+.ms-badge-success {
+  background: var(--success-soft);
+  border-color: rgba(52, 211, 153, 0.28);
+  color: var(--success);
+}
+
+.ms-badge-warning {
+  background: var(--warning-soft);
+  border-color: rgba(251, 191, 36, 0.28);
+  color: var(--warning);
+}
+
+.ms-badge-danger {
+  background: var(--danger-soft);
+  border-color: rgba(251, 113, 133, 0.28);
+  color: var(--danger);
+}
+
+.ms-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.ms-dot-live {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+  animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ==========================================================================
+   Toast Notifications & Frosted Modals
+   ========================================================================== */
+
+.ms-toast-stack {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.ms-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: var(--glass-3);
+  backdrop-filter: var(--backdrop-blur-strong);
+  -webkit-backdrop-filter: var(--backdrop-blur-strong);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--shadow-glass);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  animation: toastSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ms-toast-success { border-left: 3px solid var(--success); }
+.ms-toast-error { border-left: 3px solid var(--danger); }
+.ms-toast-warning { border-left: 3px solid var(--warning); }
+.ms-toast-info { border-left: 3px solid var(--accent); }
+
+.ms-toast-body {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.ms-toast-close {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1;
+  font-size: 16px;
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ms-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(3, 7, 18, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: fadeIn 0.16s ease;
+}
+
+.ms-modal {
+  width: min(440px, 100%);
+  padding: 26px;
+  border-radius: var(--radius-xl);
+  background: var(--glass-3);
+  backdrop-filter: var(--backdrop-blur-strong);
+  -webkit-backdrop-filter: var(--backdrop-blur-strong);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--shadow-glass);
+}
+
+.ms-modal h3 {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.ms-modal p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.ms-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}
+
+@media (max-width: 760px) {
+  .ms-navbar-wrap {
+    top: 8px;
+    padding-inline: 10px;
+  }
+
+  .ms-navbar {
+    border-radius: var(--radius-lg);
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+
+  .ms-nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    padding-top: 6px;
+    border-top: 1px solid var(--glass-border);
+  }
+}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workspace Dashboard — MeetSphere</title>
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <div class="ms-ambient" aria-hidden="true">
+    <div class="ms-orb ms-orb-1"></div>
+    <div class="ms-orb ms-orb-2"></div>
+    <div class="ms-orb ms-orb-3"></div>
+  </div>
+
+  <!-- Unified Glass Navbar -->
+  <div class="ms-navbar-wrap">
+    <header class="ms-navbar">
+      <a href="index.html" class="ms-brand">
+        <span class="ms-brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+        </span>
+        <span>MeetSphere</span>
+      </a>
+
+      <nav class="ms-nav-links" aria-label="Main navigation">
+        <a href="index.html" class="ms-nav-link">Home</a>
+        <a href="dashboard.html" class="ms-nav-link active">Workspace</a>
+        <a href="meeting.html" class="ms-nav-link">Studio</a>
+      </nav>
+
+      <div class="ms-nav-actions">
+        <button type="button" class="btn btn-glass btn-icon" data-theme-toggle aria-label="Toggle theme"></button>
+        <div id="dashUserActions" style="display:flex;align-items:center;gap:8px;">
+          <a href="login.html" class="btn btn-primary btn-sm btn-pill">Sign In</a>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main class="ms-container dashboard-shell">
+    <!-- Header Greeting & Live Clock -->
+    <div class="dash-header">
+      <div class="dash-greeting">
+        <span class="ms-badge ms-badge-accent" id="rolePill">WORKSPACE HUB</span>
+        <h1 id="welcomeHeading">Welcome to MeetSphere</h1>
+        <p id="welcomeSubtext">Launch an instant HD room, manage your hosted sessions, or check your audio &amp; video setup.</p>
+      </div>
+
+      <div class="glass-card dash-clock-card">
+        <div>
+          <div class="dash-time mono" id="liveClock">--:--</div>
+          <div class="dash-date" id="liveDate">Loading date...</div>
+        </div>
+        <span id="dbStatusBadge" class="ms-badge">
+          <span class="ms-dot"></span> Checking DB...
+        </span>
+      </div>
+    </div>
+
+    <!-- Unauthenticated Helper Banner -->
+    <div id="guestBanner" class="glass-card guest-notice-banner hidden">
+      <div>
+        <strong style="display:block;font-size:14.5px;">You are browsing in Guest Mode</strong>
+        <span style="font-size:13px;color:var(--text-secondary);">Sign in with a registered account to host new meetings and track database history, or join an existing code below.</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a href="login.html" class="btn btn-primary btn-sm">Sign In</a>
+        <a href="login.html?mode=register" class="btn btn-glass btn-sm">Create Account</a>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- Left Column: Create, Join, DB Meetings -->
+      <div class="dash-col">
+        <!-- Create Instant Room -->
+        <section class="glass-card action-card">
+          <div class="action-card-head">
+            <div class="action-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+            </div>
+            <div>
+              <h2>Create a New Meeting</h2>
+              <p>Generate a persistent room in PostgreSQL as host and jump directly into the live studio.</p>
+            </div>
+          </div>
+
+          <form id="createRoomForm" class="inline-form">
+            <div class="ms-input-wrap">
+              <input
+                id="newMeetingTitle"
+                type="text"
+                maxlength="120"
+                class="ms-input"
+                placeholder="Session title (e.g. Product Architecture Review)"
+                value="MeetSphere Sync"
+                required
+              >
+            </div>
+            <button type="submit" id="createRoomBtn" class="btn btn-primary">
+              Create &amp; Launch Room
+            </button>
+          </form>
+        </section>
+
+        <!-- Join Existing Room -->
+        <section class="glass-card action-card">
+          <div class="action-card-head">
+            <div class="action-icon cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            </div>
+            <div>
+              <h2>Join with Meeting Code</h2>
+              <p>Paste a 10-character room code or invite link to enter an active session.</p>
+            </div>
+          </div>
+
+          <form id="joinRoomForm" class="inline-form">
+            <div class="ms-input-wrap">
+              <input
+                id="joinMeetingCode"
+                type="text"
+                maxlength="120"
+                class="ms-input code-input"
+                placeholder="Enter code (e.g. D3E95195F5)"
+                autocomplete="off"
+                required
+              >
+            </div>
+            <button type="submit" id="joinRoomBtn" class="btn btn-glass">
+              Enter Studio →
+            </button>
+          </form>
+        </section>
+
+        <!-- Real Database Meetings + Recent Rooms -->
+        <section class="glass-card action-card">
+          <div class="action-card-head" style="justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+            <div>
+              <h2 style="font-size:17.5px;" id="meetingsListHeading">Your Meetings</h2>
+              <p style="font-size:12.5px;color:var(--text-muted);" id="meetingsListSub">Synced directly with MeetSphere database.</p>
+            </div>
+            <div class="filter-pills" id="meetingFilters">
+              <button type="button" class="filter-pill active" data-filter="all">All</button>
+              <button type="button" class="filter-pill" data-filter="active">Active</button>
+              <button type="button" class="filter-pill" data-filter="hosted">Hosted</button>
+            </div>
+          </div>
+
+          <ul id="recentRoomsList" class="recent-list"></ul>
+        </section>
+      </div>
+
+      <!-- Right Column: Pre-Meeting Camera & Mic Check -->
+      <div class="dash-col">
+        <section class="glass-card av-preview-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <h2 style="font-size:18px;">Camera &amp; Mic Check</h2>
+              <p style="font-size:13px;color:var(--text-muted);">Test your devices before joining a room.</p>
+            </div>
+            <span id="avStatusBadge" class="ms-badge">Preview Off</span>
+          </div>
+
+          <div class="av-stage">
+            <video id="previewVideo" autoplay playsinline muted class="hidden"></video>
+            <div id="previewPlaceholder" class="av-placeholder">
+              <div class="av-placeholder-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+              </div>
+              <span>Camera preview is currently off</span>
+            </div>
+          </div>
+
+          <div id="deviceSelectGroup" class="device-selects hidden">
+            <select id="cameraSelect" class="ms-select" aria-label="Select camera"></select>
+            <select id="micSelect" class="ms-select" aria-label="Select microphone"></select>
+          </div>
+
+          <div class="mic-meter-row">
+            <span>Mic input</span>
+            <div class="mic-meter-track">
+              <div id="micLevelFill" class="mic-meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="av-controls">
+            <button type="button" id="togglePreviewBtn" class="btn btn-primary btn-sm">
+              Test Camera &amp; Mic
+            </button>
+            <button type="button" id="mutePreviewMicBtn" class="btn btn-glass btn-sm" disabled>
+              Mute Preview Mic
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Profile Settings Glass Modal -->
+  <div id="profileModalBackdrop" class="ms-modal-backdrop hidden">
+    <div class="ms-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <h3 id="profileModalTitle">Account Settings</h3>
+      <p>Update your display name or change your account password.</p>
+      <form id="profileForm" style="display:flex;flex-direction:column;gap:13px;">
+        <div class="ms-field">
+          <label for="profileNameInput" class="ms-label">Full Name</label>
+          <input id="profileNameInput" type="text" maxlength="100" class="ms-input" required>
+        </div>
+        <div class="ms-field">
+          <label for="profileCurrentPw" class="ms-label">Current Password (only to change password)</label>
+          <input id="profileCurrentPw" type="password" class="ms-input" placeholder="Leave blank to keep password">
+        </div>
+        <div class="ms-field">
+          <label for="profileNewPw" class="ms-label">New Password</label>
+          <input id="profileNewPw" type="password" minlength="8" class="ms-input" placeholder="Minimum 8 characters">
+        </div>
+        <div class="ms-modal-actions" style="margin-top:8px;">
+          <button type="button" id="closeProfileModal" class="btn btn-glass">Cancel</button>
+          <button type="submit" id="saveProfileBtn" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

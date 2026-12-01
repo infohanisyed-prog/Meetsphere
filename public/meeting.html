@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting Studio — MeetSphere</title>
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/meeting.css">
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <div class="ms-ambient" aria-hidden="true">
+    <div class="ms-orb ms-orb-1"></div>
+    <div class="ms-orb ms-orb-2"></div>
+    <div class="ms-orb ms-orb-3"></div>
+  </div>
+
+  <!-- =====================================================================
+       MODE A: PRE-JOIN GLASS LOBBY
+       ===================================================================== -->
+  <div id="lobbyView">
+    <div class="ms-navbar-wrap">
+      <header class="ms-navbar">
+        <a href="index.html" class="ms-brand">
+          <span class="ms-brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          </span>
+          <span>MeetSphere</span>
+        </a>
+
+        <nav class="ms-nav-links" aria-label="Main navigation">
+          <a href="index.html" class="ms-nav-link">Home</a>
+          <a href="dashboard.html" class="ms-nav-link">Workspace</a>
+          <a href="meeting.html" class="ms-nav-link active">Studio</a>
+        </nav>
+
+        <div class="ms-nav-actions">
+          <span id="lobbyStatusBadge" class="ms-badge">
+            <span class="ms-dot"></span> Ready
+          </span>
+          <button type="button" class="btn btn-glass btn-icon" data-theme-toggle aria-label="Toggle theme"></button>
+        </div>
+      </header>
+    </div>
+
+    <main class="ms-container lobby-shell">
+      <section class="glass-card-elevated lobby-card">
+        <div class="lobby-head">
+          <span class="ms-badge ms-badge-accent">COLLABORATION STUDIO</span>
+          <h1 id="lobbyTitle">Enter a Meeting Room</h1>
+          <p id="lobbySubtitle">Join with a room code, host a new session, or enter instantly as a guest.</p>
+        </div>
+
+        <!-- Live Room Info Preview Banner (populated from GET /api/meetings/:code/info) -->
+        <div id="roomPreviewBanner" class="glass-subtle room-preview-banner hidden">
+          <div>
+            <strong id="previewRoomTitle" style="display:block;font-size:14px;">Room</strong>
+            <span id="previewRoomMeta" style="font-size:12px;color:var(--text-muted);"></span>
+          </div>
+          <span id="previewRoomBadge" class="ms-badge ms-badge-success">Active</span>
+        </div>
+
+        <!-- Rejoin Banner -->
+        <div id="rejoinBanner" class="glass-subtle rejoin-banner hidden">
+          <div>
+            <strong style="display:block;font-size:13.5px;">Left meeting <span id="rejoinCodeLabel" class="mono"></span></strong>
+            <span style="font-size:12px;color:var(--text-muted);">Want to jump right back in?</span>
+          </div>
+          <button type="button" id="rejoinMeetingBtn" class="btn btn-primary btn-sm">Rejoin Room</button>
+        </div>
+
+        <!-- Member vs Guest Switcher -->
+        <div class="lobby-tabs" role="tablist">
+          <button type="button" id="tabMemberJoin" class="lobby-tab active" role="tab" aria-selected="true">Member / Host</button>
+          <button type="button" id="tabGuestJoin" class="lobby-tab" role="tab" aria-selected="false">Join as Guest</button>
+        </div>
+
+        <!-- Member / Host Pane -->
+        <div id="memberLobbyPane" class="lobby-pane">
+          <div class="glass-subtle lobby-auth-box">
+            <div>
+              <strong id="authStatusTitle" style="display:block;font-size:13.5px;">Checking account...</strong>
+              <span id="authMessage" style="font-size:12.5px;color:var(--text-muted);">Verifying saved session...</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <a href="login.html" id="loginLink" class="btn btn-primary btn-sm hidden">Sign In</a>
+              <button type="button" id="logoutAccount" class="btn btn-glass btn-sm hidden">Sign Out</button>
+            </div>
+          </div>
+
+          <div class="ms-field">
+            <label for="meetingCodeInput" class="ms-label">Join an active room with code</label>
+            <div style="display:flex;gap:8px;">
+              <input
+                id="meetingCodeInput"
+                type="text"
+                maxlength="20"
+                class="ms-input mono"
+                style="text-transform:uppercase;letter-spacing:0.06em;"
+                placeholder="Enter room code (e.g. D3E95195F5)"
+              >
+              <button type="button" id="joinMeeting" class="btn btn-primary">Join Room</button>
+            </div>
+          </div>
+
+          <div class="lobby-divider">or create instant room</div>
+
+          <div class="ms-field">
+            <label for="meetingTitle" class="ms-label">Host a new meeting</label>
+            <div style="display:flex;gap:8px;">
+              <input
+                id="meetingTitle"
+                type="text"
+                maxlength="120"
+                class="ms-input"
+                placeholder="Enter meeting title"
+                value="MeetSphere Sync"
+              >
+              <button type="button" id="createMeeting" class="btn btn-glass">Create (Host)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guest Join Pane -->
+        <div id="guestLobbyPane" class="lobby-pane hidden">
+          <div class="ms-field">
+            <label for="guestDisplayName" class="ms-label">Your display name</label>
+            <input
+              id="guestDisplayName"
+              type="text"
+              maxlength="50"
+              autocomplete="name"
+              class="ms-input"
+              placeholder="e.g. Jordan Taylor"
+            >
+          </div>
+
+          <div class="ms-field">
+            <label for="guestMeetingCode" class="ms-label">Meeting code</label>
+            <input
+              id="guestMeetingCode"
+              type="text"
+              maxlength="20"
+              autocomplete="off"
+              class="ms-input mono"
+              style="text-transform:uppercase;letter-spacing:0.06em;"
+              placeholder="Enter 10-character code"
+            >
+          </div>
+
+          <button type="button" id="guestJoinButton" class="btn btn-primary btn-lg" style="width:100%;">
+            Join Meeting as Guest
+          </button>
+          <p id="guestJoinMessage" style="text-align:center;font-size:12.5px;color:var(--text-muted);">
+            No account required — you will get temporary access to video, chat, whiteboard &amp; files.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODE B: ACTIVE STUDIO WORKSPACE
+       ===================================================================== -->
+  <div id="studioView" class="studio-shell hidden">
+    <!-- Top Studio Glass Bar -->
+    <header class="glass-card studio-topbar">
+      <div class="studio-room-info">
+        <a href="dashboard.html" class="ms-brand" title="Back to Workspace">
+          <span class="ms-brand-mark" style="width:32px;height:32px;border-radius:9px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          </span>
+          <span id="roomTitleDisplay" style="font-size:15px;">MeetSphere Room</span>
+        </a>
+
+        <div class="room-code-pill">
+          <span>Code:</span>
+          <strong id="meetingCode">---</strong>
+          <button type="button" id="copyCodeBtn" class="copy-mini-btn" title="Copy meeting code">Copy</button>
+          <button type="button" id="copyInviteBtn" class="copy-mini-btn" title="Copy shareable invite URL">Invite Link</button>
+        </div>
+
+        <span class="ms-badge ms-badge-success">
+          <span class="ms-dot ms-dot-live"></span>
+          <span id="callTimer" class="mono">00:00</span>
+        </span>
+
+        <span id="lockStateBadge" class="ms-badge ms-badge-warning hidden">Locked</span>
+      </div>
+
+      <!-- Center Stage Switcher -->
+      <div class="stage-switcher" role="tablist" aria-label="Stage view">
+        <button type="button" id="stageVideoBtn" class="stage-switch-btn active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          Video Grid
+        </button>
+        <button type="button" id="stageWhiteboardBtn" class="stage-switch-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          Whiteboard
+        </button>
+      </div>
+
+      <!-- Right Status, Host Lock & Theme -->
+      <div class="studio-topbar-right">
+        <button type="button" id="toggleLockBtn" class="btn btn-glass btn-sm hidden" title="Lock or unlock room for new participants">
+          Lock Room
+        </button>
+        <span id="roleBadge" class="ms-badge ms-badge-accent">Member</span>
+        <span id="status" class="ms-badge" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Connected</span>
+        <button type="button" class="btn btn-glass btn-icon" data-theme-toggle aria-label="Toggle theme" style="width:34px;height:34px;"></button>
+      </div>
+    </header>
+
+    <!-- Main Studio Body: Stage + Right Collaboration Drawer -->
+    <div id="studioBody" class="studio-body">
+      <section class="glass-card studio-stage">
+        <div id="reactionsLayer" class="reactions-layer" aria-hidden="true"></div>
+
+        <!-- Video Stage -->
+        <div id="videoStage" class="video-grid">
+          <div class="video-tile local-tile" id="localVideoContainer">
+            <video id="localVideo" autoplay playsinline muted></video>
+            <div id="localVideoFallback" class="tile-fallback">
+              <div id="localFallbackAvatar" class="tile-fallback-avatar">YOU</div>
+              <span id="localFallbackLabel">Camera is off — click Start Camera &amp; Mic below</span>
+            </div>
+            <div class="tile-overlay-bottom">
+              <span class="tile-name-tag">
+                <span id="localParticipantLabel">You</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collaborative Whiteboard Stage -->
+        <div id="whiteboardStage" class="whiteboard-stage hidden">
+          <div class="glass-subtle wb-toolbar">
+            <div class="wb-tools-group">
+              <button type="button" class="color-swatch active" data-color="#4f46e5" style="background:#4f46e5;" aria-label="Indigo"></button>
+              <button type="button" class="color-swatch" data-color="#0ea5e9" style="background:#0ea5e9;" aria-label="Sky"></button>
+              <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981;" aria-label="Emerald"></button>
+              <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b;" aria-label="Amber"></button>
+              <button type="button" class="color-swatch" data-color="#e11d48" style="background:#e11d48;" aria-label="Rose"></button>
+              <button type="button" class="color-swatch" data-color="#0f172a" style="background:#0f172a;" aria-label="Ink"></button>
+              <input type="color" id="brushColor" value="#4f46e5" title="Custom brush color" style="width:28px;height:28px;border:0;background:transparent;cursor:pointer;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);margin-left:6px;">
+                Size
+                <input type="range" id="brushSize" min="2" max="20" value="5" style="width:84px;">
+              </label>
+            </div>
+
+            <div class="wb-tools-group">
+              <button type="button" id="eraser" class="btn btn-glass btn-sm">Eraser</button>
+              <button type="button" id="downloadWhiteboard" class="btn btn-glass btn-sm">Export PNG</button>
+              <button type="button" id="clearWhiteboard" class="btn btn-danger btn-sm">Clear All</button>
+            </div>
+          </div>
+
+          <div class="wb-canvas-wrap">
+            <canvas id="whiteboard" width="1280" height="680"></canvas>
+          </div>
+          <p id="whiteboardMessage" style="font-size:12px;color:var(--text-muted);">Synced &amp; persisted live in PostgreSQL.</p>
+        </div>
+      </section>
+
+      <!-- Right Glass Collaboration Drawer -->
+      <aside id="collabDrawer" class="glass-card collab-drawer">
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab active" data-drawer-tab="people">
+            People <span id="peopleCountBadge" class="tab-count">1</span>
+          </button>
+          <button type="button" class="drawer-tab" data-drawer-tab="chat">
+            Chat <span id="chatCountBadge" class="tab-count hidden">0</span>
+          </button>
+          <button type="button" class="drawer-tab" data-drawer-tab="files">
+            Files <span id="filesCountBadge" class="tab-count">0</span>
+          </button>
+        </div>
+
+        <!-- People Pane -->
+        <div id="panePeople" class="drawer-pane">
+          <ul id="participantsList" class="people-list"></ul>
+        </div>
+
+        <!-- Live Chat Pane -->
+        <div id="paneChat" class="drawer-pane hidden">
+          <div id="chatMessages" class="chat-messages">
+            <div class="chat-empty">No messages yet. Say hello to everyone in the room!</div>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <input
+              id="chatInput"
+              type="text"
+              maxlength="800"
+              class="ms-input"
+              placeholder="Send a message to room..."
+              autocomplete="off"
+            >
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+
+        <!-- Shared Files Pane -->
+        <div id="paneFiles" class="drawer-pane hidden">
+          <div class="glass-subtle file-upload-box">
+            <input
+              id="fileInput"
+              type="file"
+              class="file-input-native"
+              accept=".pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.png,.jpg,.jpeg,.gif,.webp,.mp4,.mp3,.wav,.zip"
+            >
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="uploadFile" class="btn btn-primary btn-sm" style="flex:1;" disabled>Upload (Max 25 MB)</button>
+              <button type="button" id="refreshFiles" class="btn btn-glass btn-sm">Sync</button>
+            </div>
+            <p id="fileMessage" style="font-size:11.5px;color:var(--text-muted);"></p>
+          </div>
+
+          <ul id="sharedFilesList" class="files-list"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Floating Bottom Glass Control Dock -->
+    <div class="studio-dock-wrap">
+      <!-- Reaction Popover -->
+      <div id="reactionBar" class="glass-card-elevated reaction-bar hidden">
+        <button type="button" class="reaction-emoji-btn" data-emoji="👍">👍</button>
+        <button type="button" class="reaction-emoji-btn" data-emoji="👏">👏</button>
+        <button type="button" class="reaction-emoji-btn" data-emoji="🎉">🎉</button>
+        <button type="button" class="reaction-emoji-btn" data-emoji="❤️">❤️</button>
+        <button type="button" class="reaction-emoji-btn" data-emoji="💡">💡</button>
+        <button type="button" class="reaction-emoji-btn" data-emoji="🔥">🔥</button>
+      </div>
+
+      <div class="glass-card-elevated studio-dock" role="toolbar" aria-label="Meeting controls">
+        <button type="button" id="startCamera" class="dock-btn primary-action">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          <span>Start Camera &amp; Mic</span>
+        </button>
+
+        <button type="button" id="toggleMic" class="dock-btn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span id="micBtnLabel">Mute</span>
+        </button>
+
+        <button type="button" id="toggleCamera" class="dock-btn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          <span id="camBtnLabel">Cam Off</span>
+        </button>
+
+        <button type="button" id="shareScreen" class="dock-btn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span id="shareBtnLabel">Share</span>
+        </button>
+
+        <span class="dock-divider" aria-hidden="true"></span>
+
+        <button type="button" id="raiseHandBtn" class="dock-btn" title="Raise or lower your hand">
+          <span>✋</span>
+          <span id="handBtnLabel">Hand</span>
+        </button>
+
+        <button type="button" id="reactionsToggleBtn" class="dock-btn" title="Send a live emoji reaction">
+          <span>😊</span>
+          <span>React</span>
+        </button>
+
+        <button type="button" id="dockWhiteboardBtn" class="dock-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          <span>Board</span>
+        </button>
+
+        <button type="button" id="dockChatBtn" class="dock-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chat</span>
+          <span id="dockChatDot" class="unread-dot hidden"></span>
+        </button>
+
+        <button type="button" id="dockDrawerToggleBtn" class="dock-btn active-feature" title="Show or hide side panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          <span>Panel</span>
+        </button>
+
+        <span class="dock-divider" aria-hidden="true"></span>
+
+        <button type="button" id="leaveMeeting" class="dock-btn">
+          <span>Leave</span>
+        </button>
+
+        <button type="button" id="endMeeting" class="dock-btn danger-action hidden">
+          <span>End for All</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/meeting.js"></script>
+</body>
+</html>

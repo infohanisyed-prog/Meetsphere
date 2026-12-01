@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeetSphere Video Meeting</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;padding:20px;background:#f4f6fb;color:#182033}
+    main{max-width:1000px;margin:auto}.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+    .video-card{background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px #0001}
+    video{width:100%;background:#111;border-radius:8px;aspect-ratio:16/9;object-fit:cover}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+    button{border:0;border-radius:8px;padding:11px 14px;background:#2457d6;color:white;cursor:pointer}
+    button:disabled{opacity:.45;cursor:not-allowed}.danger{background:#b42318}.secondary{background:#475467}
+    .panel{background:white;padding:14px;border-radius:12px;margin-top:14px}
+    #status{font-weight:bold}#error{color:#b42318;white-space:pre-wrap}
+    li{padding:5px 0}.muted{color:#667085;font-size:13px}
+
+    .file-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #eaecf0}
+    .file-meta{min-width:0;overflow-wrap:anywhere}.file-actions{display:flex;gap:8px;align-items:center}
+    #fileMessage{white-space:pre-wrap;color:#475467;margin-top:10px}
+    #fileInput{max-width:100%;padding:8px;background:#fff;border:1px solid #d0d5dd;border-radius:8px}
+    .meeting-create{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0;padding:14px;background:#fff;border-radius:12px}
+    .meeting-create input{padding:11px;border:1px solid #d0d5dd;border-radius:8px;min-width:220px;flex:1}
+
+/* Collaborative Whiteboard */
+.whiteboard-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.whiteboard-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#whiteboard {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  background: #ffffff;
+  border: 2px solid #d0d5dd;
+  border-radius: 10px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#brushSize {
+  width: 100px;
+}
+
+  </style>
+</head>
+<body>
+<main>
+  <h1>MeetSphere Video Meeting</h1>
+  <p>Meeting code: <strong id="meetingCode"></strong></p>
+  <p>Connection: <span id="status">Connecting...</span></p>
+  <p id="error" role="alert"></p>
+
+  <section class="meeting-create">
+    <input id="meetingTitle" type="text" maxlength="120" placeholder="Enter meeting title" value="MeetSphere File Sharing Test">
+    <button id="createMeeting" type="button">Create New Meeting</button>
+    <span class="muted" id="meetingMessage">Create a meeting to generate a new database meeting code.</span>
+  </section>
+
+  <section class="videos">
+    <div class="video-card"><h3>My Camera</h3><video id="localVideo" autoplay playsinline muted></video></div>
+    <div class="video-card"><h3>Other Participant</h3><video id="remoteVideo" autoplay playsinline controls></video></div>
+  </section>
+
+  <div class="controls">
+    <button id="startCamera">Start Camera & Mic</button>
+    <button id="startCall">Start / Reconnect Call</button>
+    <button id="toggleMic" disabled>Mute Mic</button>
+    <button id="toggleCamera" disabled>Turn Camera Off</button>
+    <button id="shareScreen" disabled>Share Screen</button>
+    <button id="stopShare" class="secondary" disabled>Stop Sharing</button>
+    <button id="leaveMeeting" class="secondary">Leave Meeting</button>
+    <button id="rejoinMeeting" class="secondary" disabled>Rejoin Meeting</button>
+    <button id="endMeeting" class="danger">End Meeting (Host)</button>
+  </div>
+
+  <section class="panel">
+    <h3>Participants</h3>
+    <ul id="participantsList"><li>Waiting for participant list...</li></ul>
+    <p class="muted">Mic and camera status update automatically for both participants.</p>
+  </section>
+
+  <section class="panel" id="fileSharingPanel">
+    <h3>Meeting File Sharing</h3>
+    <p class="muted">Upload a file (maximum 25 MB). Active meeting participants can view and download shared files.</p>
+    <div class="controls">
+      <input id="fileInput" type="file" accept=".pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.png,.jpg,.jpeg,.gif,.webp,.mp4,.mp3,.wav,.zip">
+      <button id="uploadFile" disabled>Upload File</button>
+      <button id="refreshFiles" class="secondary" disabled>Refresh Files</button>
+    </div>
+    <p id="fileMessage" role="status"></p>
+    <ul id="sharedFilesList"><li>Join the meeting to view shared files.</li></ul>
+  </section>
+
+<section class="panel" id="whiteboardPanel">
+  <h3>Collaborative Whiteboard</h3>
+
+  <p class="muted">
+    Draw together with other meeting participants in real time.
+  </p>
+
+  <div class="whiteboard-toolbar">
+    <label>
+      Color:
+      <input type="color" id="brushColor" value="#2457d6">
+    </label>
+
+    <label>
+      Brush Size:
+      <input type="range" id="brushSize" min="2" max="20" value="5">
+    </label>
+
+    <button type="button" id="eraser" class="secondary">
+      Eraser
+    </button>
+
+    <button type="button" id="clearWhiteboard" class="danger">
+      Clear Board
+    </button>
+  </div>
+
+  <canvas id="whiteboard" width="1200" height="600"></canvas>
+
+  <p id="whiteboardMessage" class="muted" role="status">
+    Join a meeting to start drawing.
+  </p>
+</section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // Paste this user's own JWT locally. Never share the token.
+  const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJhbGlAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTUzNTc2OTAsImV4cCI6MTc5NTQ0NDA5MH0.BcWktmd8Zl8QnBrkGEzQCcNuq8K5-gvPJujMGIKUqCk";
+  let MEETING_CODE = "";
+  const IS_HOST = true;
+
+  const $ = (id) => document.getElementById(id);
+  const localVideo = $("localVideo");
+  const remoteVideo = $("remoteVideo");
+  const statusEl = $("status");
+  const errorEl = $("error");
+  $("meetingCode").textContent = "Not created yet";
+
+  // Remote video element also carries the incoming audio track.
+  remoteVideo.muted = false;
+  remoteVideo.volume = 1;
+
+  let socket;
+  let peerConnection = null;
+  let localStream = null;
+  let remoteStream = null;
+  let screenStream = null;
+  let cameraTrack = null;
+  let pendingCandidates = [];
+  let joined = false;
+  let makingOffer = false;
+  let ignoreOffer = false;
+  let micEnabled = true;
+  let cameraEnabled = true;
+  let isSharing = false;
+  let participantsCache = [];
+
+  const rtcConfig = {
+    iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+  };
+
+  function showError(message) {
+    errorEl.textContent = message || "";
+  }
+
+  function setStatus(message) {
+    statusEl.textContent = message;
+  }
+
+  async function playRemoteMedia() {
+    remoteVideo.muted = false;
+    remoteVideo.volume = 1;
+    if (!remoteVideo.srcObject) return;
+    try {
+      await remoteVideo.play();
+      if (errorEl.textContent.includes("audio/video autoplay")) showError("");
+    } catch (err) {
+      showError("Remote media is available, but the browser blocked playback. Click Play on the Other Participant video to start audio/video.");
+      console.warn("Remote media playback was blocked:", err);
+    }
+  }
+
+  // If the browser blocks autoplay, the user can start playback with a click.
+  remoteVideo.addEventListener("click", playRemoteMedia);
+  remoteVideo.addEventListener("play", () => {
+    remoteVideo.muted = false;
+    remoteVideo.volume = 1;
+  });
+
+  function emitWithAck(eventName, payload) {
+    return new Promise((resolve, reject) => {
+      if (!socket || !socket.connected) {
+        reject(new Error("Not connected to the server."));
+        return;
+      }
+      socket.timeout(8000).emit(eventName, payload, (err, response) => {
+        if (err) return reject(new Error(`${eventName}: server response timeout`));
+        if (response && response.success === false) {
+          return reject(new Error(response.message || `${eventName} failed`));
+        }
+        resolve(response || { success: true });
+      });
+    });
+  }
+
+  function updateButtons() {
+    $("startCamera").disabled = !!localStream;
+    $("toggleMic").disabled = !localStream;
+    $("toggleCamera").disabled = !localStream;
+    $("shareScreen").disabled = !localStream || isSharing;
+    $("stopShare").disabled = !isSharing;
+    $("leaveMeeting").disabled = !joined;
+    $("rejoinMeeting").disabled = joined;
+    $("startCall").disabled = !joined || !IS_HOST;
+    $("endMeeting").disabled = !IS_HOST || !joined;
+  }
+
+  function updateLocalControls() {
+    $("toggleMic").textContent = micEnabled ? "Mute Mic" : "Unmute Mic";
+    $("toggleCamera").textContent = cameraEnabled ? "Turn Camera Off" : "Turn Camera On";
+    updateButtons();
+    broadcastStatus();
+  }
+
+  function broadcastStatus() {
+    if (!socket || !socket.connected || !joined) return;
+    const audioTracks = localStream ? localStream.getAudioTracks() : [];
+    const videoTracks = localStream ? localStream.getVideoTracks() : [];
+    socket.emit("participant-status", {
+      meetingCode: MEETING_CODE,
+      micEnabled: audioTracks.length > 0 && audioTracks.some(track => track.enabled),
+      cameraEnabled: videoTracks.length > 0 && videoTracks.some(track => track.enabled),
+      sharingScreen: isSharing
+    }, (response) => {
+      if (response && response.success === false) {
+        showError(response.message || "Microphone/camera status could not be updated on the server.");
+      }
+    });
+  }
+
+  function closePeerConnection() {
+    if (peerConnection) {
+      peerConnection.ontrack = null;
+      peerConnection.onicecandidate = null;
+      peerConnection.onconnectionstatechange = null;
+      peerConnection.oniceconnectionstatechange = null;
+      peerConnection.close();
+      peerConnection = null;
+    }
+    pendingCandidates = [];
+    remoteStream = null;
+    remoteVideo.srcObject = null;
+  }
+
+  function createPeerConnection() {
+    closePeerConnection();
+    const currentPeerConnection = new RTCPeerConnection(rtcConfig);
+    peerConnection = currentPeerConnection;
+    const currentRemoteStream = new MediaStream();
+    remoteStream = currentRemoteStream;
+    remoteVideo.srcObject = currentRemoteStream;
+    remoteVideo.muted = false;
+    remoteVideo.volume = 1;
+
+    currentPeerConnection.ontrack = (event) => {
+      // Ignore late track events from an old connection after leave/rejoin.
+      if (peerConnection !== currentPeerConnection) return;
+
+      const stream = event.streams && event.streams[0];
+      const incomingTracks = stream ? stream.getTracks() : [event.track];
+      incomingTracks.forEach(track => {
+        if (!currentRemoteStream.getTracks().some(t => t.id === track.id)) {
+          currentRemoteStream.addTrack(track);
+        }
+      });
+
+      // Some browsers mark the remote track live only after its unmute event.
+      event.track.onunmute = () => playRemoteMedia();
+      playRemoteMedia();
+    };
+
+    peerConnection.onicecandidate = (event) => {
+      if (event.candidate && socket && socket.connected && joined) {
+        socket.emit("webrtc-ice-candidate", {
+          meetingCode: MEETING_CODE,
+          candidate: event.candidate
+        });
+      }
+    };
+
+    const reportConnection = () => {
+      if (!peerConnection) return;
+      const state = peerConnection.connectionState;
+      if (state === "connected") setStatus("Connected");
+      else if (state === "connecting" || state === "new") setStatus("Connecting / Reconnecting...");
+      else if (state === "disconnected") setStatus("Connection interrupted — reconnecting...");
+      else if (state === "failed") setStatus("Connection failed. Host can restart the call.");
+      else if (state === "closed") setStatus("Call ended");
+    };
+    peerConnection.onconnectionstatechange = reportConnection;
+    peerConnection.oniceconnectionstatechange = reportConnection;
+
+    if (localStream) {
+      localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+    }
+    return peerConnection;
+  }
+
+  async function addPendingCandidates() {
+    if (!peerConnection || !peerConnection.remoteDescription) return;
+    const candidates = pendingCandidates;
+    pendingCandidates = [];
+    for (const candidate of candidates) {
+      try { await peerConnection.addIceCandidate(new RTCIceCandidate(candidate)); }
+      catch (err) { console.warn("Queued ICE candidate rejected:", err); }
+    }
+  }
+
+  async function startCamera() {
+    showError("");
+    try {
+      if (localStream) return;
+      localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      cameraTrack = localStream.getVideoTracks()[0] || null;
+      micEnabled = localStream.getAudioTracks().some(t => t.enabled);
+      cameraEnabled = !!cameraTrack;
+      localVideo.srcObject = localStream;
+      if (peerConnection) localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+      updateLocalControls();
+    } catch (err) {
+      showError(`Could not access the camera/microphone: ${err.message}. Check browser permissions and your devices.`);
+    }
+  }
+
+  async function startCall() {
+    if (!IS_HOST) return;
+    if (!joined) return showError("Please join the meeting first.");
+    if (!localStream) return showError("Please press Start Camera & Mic first.");
+    showError("");
+    try {
+      if (!peerConnection || peerConnection.signalingState === "closed") createPeerConnection();
+      if (peerConnection.signalingState !== "stable") {
+        closePeerConnection();
+        createPeerConnection();
+      }
+      makingOffer = true;
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+      socket.emit("webrtc-offer", {
+        meetingCode: MEETING_CODE,
+        offer: peerConnection.localDescription
+      }, (response) => {
+        if (response && response.success === false) showError(response.message || "The offer could not be sent.");
+      });
+    } catch (err) {
+      showError(`Could not start the call: ${err.message}`);
+    } finally {
+      makingOffer = false;
+    }
+  }
+
+  async function handleOffer(data) {
+    try {
+      if (!joined) return;
+      if (!peerConnection || peerConnection.signalingState === "closed") createPeerConnection();
+
+      const offer = data.offer || data;
+      const offerCollision = makingOffer || peerConnection.signalingState !== "stable";
+      ignoreOffer = !IS_HOST && offerCollision;
+      if (ignoreOffer) return;
+
+      if (offerCollision) {
+        await peerConnection.setLocalDescription({ type: "rollback" });
+      }
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+      await addPendingCandidates();
+
+      const answer = await peerConnection.createAnswer();
+      await peerConnection.setLocalDescription(answer);
+      socket.emit("webrtc-answer", {
+        meetingCode: MEETING_CODE,
+        answer: peerConnection.localDescription
+      }, (response) => {
+        if (response && response.success === false) showError(response.message || "The answer could not be sent.");
+      });
+    } catch (err) {
+      showError(`Error receiving the call: ${err.message}`);
+    }
+  }
+
+  async function handleAnswer(data) {
+    try {
+      if (!peerConnection) return;
+      const answer = data.answer || data;
+      if (peerConnection.signalingState === "have-local-offer") {
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+        await addPendingCandidates();
+      }
+    } catch (err) {
+      showError(`Could not process the call answer: ${err.message}`);
+    }
+  }
+
+  async function handleIceCandidate(data) {
+    const candidate = data.candidate || data;
+    if (!candidate) return;
+    if (!peerConnection || !peerConnection.remoteDescription) {
+      pendingCandidates.push(candidate);
+      return;
+    }
+    try { await peerConnection.addIceCandidate(new RTCIceCandidate(candidate)); }
+    catch (err) { if (!ignoreOffer) console.warn("ICE candidate error:", err); }
+  }
+
+  function renderParticipants(participants) {
+    participantsCache = Array.isArray(participants) ? participants : [];
+    const list = $("participantsList");
+    list.replaceChildren();
+
+    if (participantsCache.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "No participants reported by server.";
+      list.appendChild(li);
+      return;
+    }
+
+    participantsCache.forEach((participant) => {
+      const li = document.createElement("li");
+      const name = participant.name || participant.email || participant.userId || participant.id || "Participant";
+      const mic = participant.micEnabled === false
+        ? "🔇 Mic Off"
+        : participant.micEnabled === true
+          ? "🎙️ Mic On"
+          : "🎙️ Mic status pending";
+      const cam = participant.cameraEnabled === false
+        ? "📷 Camera Off"
+        : participant.cameraEnabled === true
+          ? "📷 Camera On"
+          : "📷 Camera status pending";
+      const screen = participant.sharingScreen ? " • 🖥️ Sharing screen" : "";
+      li.textContent = `${name} — ${mic} • ${cam}${screen}`;
+      list.appendChild(li);
+    });
+  }
+
+  function handleParticipantStatus(data) {
+    if (!data) return;
+    if (Array.isArray(data.participants)) {
+      renderParticipants(data.participants);
+      return;
+    }
+
+    // Compatibility with the current server's individual status event.
+    if (data.userId !== undefined) {
+      const userId = String(data.userId);
+      const index = participantsCache.findIndex(p =>
+        String(p.userId ?? p.id) === userId
+      );
+      if (index >= 0) {
+        participantsCache[index] = { ...participantsCache[index], ...data };
+        renderParticipants(participantsCache);
+      }
+    }
+  }
+
+  function stopLocalMedia() {
+    if (screenStream) {
+      screenStream.getTracks().forEach(t => t.stop());
+      screenStream = null;
+    }
+    if (localStream) {
+      localStream.getTracks().forEach(t => t.stop());
+      localStream = null;
+    }
+    cameraTrack = null;
+    localVideo.srcObject = null;
+    isSharing = false;
+    micEnabled = true;
+    cameraEnabled = true;
+    updateButtons();
+  }
+
+  async function leaveMeeting() {
+    if (!joined) return;
+    showError("");
+    try {
+      await emitWithAck("leave-meeting-room", MEETING_CODE);
+    } catch (err) {
+      showError(`The server did not confirm the leave request: ${err.message}`);
+      return;
+    }
+    joined = false;
+    stopLocalMedia();
+    closePeerConnection();
+    renderParticipants([]);
+    setStatus("You left the meeting");
+    updateButtons();
+    updateFileButtons();
+  }
+
+  async function rejoinMeeting() {
+    if (joined) return;
+    showError("");
+    let restoredStream = localStream;
+    try {
+      // Reacquire camera/mic from the Rejoin button action.
+      if (!restoredStream) {
+        restoredStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      }
+
+      await emitWithAck("join-meeting-room", MEETING_CODE);
+      localStream = restoredStream;
+      cameraTrack = localStream.getVideoTracks()[0] || null;
+      micEnabled = localStream.getAudioTracks().some(track => track.enabled);
+      cameraEnabled = !!cameraTrack && cameraTrack.enabled;
+      localVideo.srcObject = localStream;
+      joined = true;
+      createPeerConnection();
+      updateLocalControls();
+      updateFileButtons();
+      await loadSharedFiles();
+
+      if (IS_HOST) {
+        setStatus("Rejoined — reconnecting the call automatically...");
+        await startCall();
+      } else {
+        setStatus("Rejoined — waiting for the host to reconnect the call");
+        broadcastStatus();
+      }
+    } catch (err) {
+      if (restoredStream && restoredStream !== localStream) {
+        restoredStream.getTracks().forEach(track => track.stop());
+      }
+      showError(`Could not rejoin the meeting: ${err.message}`);
+    }
+  }
+
+  async function endMeeting() {
+    if (!IS_HOST || !joined) return;
+    if (!confirm("Are you sure you want to end the entire meeting? All participants will be disconnected.")) return;
+    showError("");
+    try {
+      await emitWithAck("end-meeting", MEETING_CODE);
+      joined = false;
+      stopLocalMedia();
+      closePeerConnection();
+      renderParticipants([]);
+      setStatus("Meeting ended by host");
+      updateButtons();
+    } catch (err) {
+      showError(`The server did not confirm the end-meeting request: ${err.message}`);
+    }
+  }
+
+  async function startScreenShare() {
+    if (!peerConnection || !localStream) {
+      showError("Please wait for the host to start the call before sharing your screen.");
+      return;
+    }
+    try {
+      screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const screenTrack = screenStream.getVideoTracks()[0];
+      const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+      if (!sender) throw new Error("Video sender not found. Please start the call first.");
+      await sender.replaceTrack(screenTrack);
+      isSharing = true;
+      screenTrack.onended = stopScreenShare;
+      updateLocalControls();
+    } catch (err) {
+      showError(`Could not start screen sharing: ${err.message}`);
+      if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+      screenStream = null;
+    }
+  }
+
+  async function stopScreenShare() {
+    if (!isSharing) return;
+    try {
+      const camera = localStream && localStream.getVideoTracks()[0];
+      const sender = peerConnection && peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+      if (sender) await sender.replaceTrack(camera || null);
+    } catch (err) { showError(`Could not switch back to the camera: ${err.message}`); }
+    if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+    screenStream = null;
+    isSharing = false;
+    updateLocalControls();
+  }
+
+
+  // ==========================================
+  // CREATE A NEW DATABASE MEETING
+  // ==========================================
+  async function createNewMeeting() {
+    const title = $("meetingTitle").value.trim();
+    if (!title) {
+      showError("Please enter a meeting title.");
+      return;
+    }
+    if (!TOKEN || TOKEN === "---") {
+      showError("Add your own valid JWT in the TOKEN variable before creating a meeting.");
+      return;
+    }
+
+    const createButton = $("createMeeting");
+    createButton.disabled = true;
+    showError("");
+    $("meetingMessage").textContent = "Creating meeting in database...";
+
+    try {
+      const response = await fetch("/api/meetings/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${TOKEN}`
+        },
+        body: JSON.stringify({ title })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.meeting?.meeting_code) {
+        throw new Error(data.message || "Meeting could not be created.");
+      }
+
+      const newMeetingCode = String(data.meeting.meeting_code).toUpperCase();
+
+      // Leave the previously joined room before switching to the new meeting.
+      if (joined && MEETING_CODE) {
+        await emitWithAck("leave-meeting-room", MEETING_CODE);
+        joined = false;
+      }
+      closePeerConnection();
+      MEETING_CODE = newMeetingCode;
+      $("meetingCode").textContent = MEETING_CODE;
+
+      if (!socket || !socket.connected) {
+        $("meetingMessage").textContent = `Meeting created. Code: ${MEETING_CODE}. Waiting for server connection to join.`;
+        setStatus("Meeting created — waiting for server connection");
+        updateButtons();
+        updateFileButtons();
+        return;
+      }
+
+      await emitWithAck("join-meeting-room", MEETING_CODE);
+      joined = true;
+      setStatus("New meeting created and joined — waiting for participant");
+      $("meetingMessage").textContent = `Meeting created successfully. Share this code with User 2: ${MEETING_CODE}`;
+      updateButtons();
+      updateFileButtons();
+      broadcastStatus();
+      await loadSharedFiles();
+      if (localStream) createPeerConnection();
+    } catch (error) {
+      showError(`Meeting create/join error: ${error.message}`);
+      $("meetingMessage").textContent = "Meeting creation or joining was not completed. Check the error above.";
+    } finally {
+      createButton.disabled = false;
+    }
+  }
+
+  // ==========================================
+  // MEETING FILE SHARING
+  // ==========================================
+  const fileInput = $("fileInput");
+  const uploadFileButton = $("uploadFile");
+  const refreshFilesButton = $("refreshFiles");
+  const sharedFilesList = $("sharedFilesList");
+  const fileMessage = $("fileMessage");
+
+  function setFileMessage(message, isError = false) {
+    fileMessage.textContent = message || "";
+    fileMessage.style.color = isError ? "#b42318" : "#475467";
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function updateFileButtons() {
+    uploadFileButton.disabled = !joined || !fileInput.files.length;
+    refreshFilesButton.disabled = !joined;
+  }
+
+  async function loadSharedFiles() {
+    if (!joined) return;
+    setFileMessage("Loading shared files...");
+    try {
+      const response = await fetch(`/api/files/${encodeURIComponent(MEETING_CODE)}`, {
+        headers: { Authorization: `Bearer ${TOKEN}` }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "Could not load files");
+
+      sharedFilesList.replaceChildren();
+      if (!data.files.length) {
+        const empty = document.createElement("li");
+        empty.textContent = "No files shared yet.";
+        sharedFilesList.appendChild(empty);
+      } else {
+        data.files.forEach(file => {
+          const li = document.createElement("li");
+          li.className = "file-row";
+          const details = document.createElement("div");
+          details.className = "file-meta";
+          const name = document.createElement("strong");
+          name.textContent = file.originalName;
+          const meta = document.createElement("div");
+          meta.className = "muted";
+          meta.textContent = `${formatFileSize(file.size)} • ${file.uploadedBy} • ${new Date(file.uploadedAt).toLocaleString()}`;
+          details.append(name, meta);
+
+          const actions = document.createElement("div");
+          actions.className = "file-actions";
+          const download = document.createElement("button");
+          download.type = "button";
+          download.textContent = "Download";
+          download.addEventListener("click", () => downloadSharedFile(file.storedName, file.originalName));
+          actions.appendChild(download);
+          li.append(details, actions);
+          sharedFilesList.appendChild(li);
+        });
+      }
+      setFileMessage(`${data.files.length} shared file(s) found.`);
+    } catch (error) {
+      setFileMessage(error.message, true);
+    }
+  }
+
+  async function uploadMeetingFile() {
+    if (!joined) return setFileMessage("Join the meeting before uploading.", true);
+    const file = fileInput.files[0];
+    if (!file) return setFileMessage("Please choose a file first.", true);
+    if (file.size > 25 * 1024 * 1024) return setFileMessage("File is larger than 25 MB.", true);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    uploadFileButton.disabled = true;
+    setFileMessage("Uploading file...");
+    try {
+      const response = await fetch(`/api/files/${encodeURIComponent(MEETING_CODE)}/upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${TOKEN}` },
+        body: formData
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "Upload failed");
+      fileInput.value = "";
+      setFileMessage("File uploaded successfully.");
+      await loadSharedFiles();
+    } catch (error) {
+      setFileMessage(error.message, true);
+    } finally {
+      updateFileButtons();
+    }
+  }
+
+  async function downloadSharedFile(storedName, originalName) {
+    try {
+      setFileMessage(`Downloading ${originalName}...`);
+      const url = `/api/files/${encodeURIComponent(MEETING_CODE)}/${encodeURIComponent(storedName)}/download`;
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${TOKEN}` }
+      });
+      if (!response.ok) {
+        let message = "Download failed";
+        try { const data = await response.json(); message = data.message || message; } catch (_) {}
+        throw new Error(message);
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = originalName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+      setFileMessage("Download started.");
+    } catch (error) {
+      setFileMessage(error.message, true);
+    }
+  }
+
+  // ==========================================
+  // COLLABORATIVE WHITEBOARD
+  // ==========================================
+
+  const whiteboard = $("whiteboard");
+  const ctx = whiteboard.getContext("2d");
+
+  const brushColor = $("brushColor");
+  const brushSize = $("brushSize");
+  const eraserButton = $("eraser");
+  const clearWhiteboardButton = $("clearWhiteboard");
+  const whiteboardMessage = $("whiteboardMessage");
+
+  let isDrawing = false;
+  let isErasing = false;
+  let lastPoint = null;
+
+  function getWhiteboardPoint(event) {
+    const rect = whiteboard.getBoundingClientRect();
+
+    return {
+      x: (event.clientX - rect.left) / rect.width,
+      y: (event.clientY - rect.top) / rect.height
+    };
+  }
+
+  function drawWhiteboardLine(data) {
+    const width = whiteboard.width;
+    const height = whiteboard.height;
+
+    ctx.beginPath();
+    ctx.moveTo(data.x0 * width, data.y0 * height);
+    ctx.lineTo(data.x1 * width, data.y1 * height);
+
+    ctx.strokeStyle = data.color;
+    ctx.lineWidth = data.lineWidth * (width / whiteboard.clientWidth);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+  }
+
+  function startWhiteboardDrawing(event) {
+    if (!joined) {
+      whiteboardMessage.textContent = "Join a meeting before drawing.";
+      return;
+    }
+
+    isDrawing = true;
+    lastPoint = getWhiteboardPoint(event);
+
+    whiteboard.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  function continueWhiteboardDrawing(event) {
+    if (!isDrawing || !joined || !lastPoint) return;
+
+    const currentPoint = getWhiteboardPoint(event);
+
+    const drawingData = {
+      meetingCode: MEETING_CODE,
+      x0: lastPoint.x,
+      y0: lastPoint.y,
+      x1: currentPoint.x,
+      y1: currentPoint.y,
+      color: isErasing ? "#ffffff" : brushColor.value,
+      lineWidth: Number(brushSize.value)
+    };
+
+    drawWhiteboardLine(drawingData);
+
+    socket.emit("whiteboard-draw", drawingData, (response) => {
+      if (response && response.success === false) {
+        whiteboardMessage.textContent =
+          response.message || "Drawing could not be shared.";
+      }
+    });
+
+    lastPoint = currentPoint;
+    event.preventDefault();
+  }
+
+  function stopWhiteboardDrawing() {
+    isDrawing = false;
+    lastPoint = null;
+  }
+
+  function clearLocalWhiteboard() {
+    ctx.clearRect(0, 0, whiteboard.width, whiteboard.height);
+  }
+
+  function clearWhiteboard() {
+    if (!joined) {
+      whiteboardMessage.textContent = "Join a meeting before clearing.";
+      return;
+    }
+
+    socket.emit("whiteboard-clear", MEETING_CODE, (response) => {
+      if (response && response.success === false) {
+        whiteboardMessage.textContent =
+          response.message || "Whiteboard could not be cleared.";
+      }
+    });
+  }
+
+  whiteboard.addEventListener("pointerdown", startWhiteboardDrawing);
+  whiteboard.addEventListener("pointermove", continueWhiteboardDrawing);
+  whiteboard.addEventListener("pointerup", stopWhiteboardDrawing);
+  whiteboard.addEventListener("pointercancel", stopWhiteboardDrawing);
+  whiteboard.addEventListener("lostpointercapture", stopWhiteboardDrawing);
+
+  eraserButton.addEventListener("click", () => {
+    isErasing = !isErasing;
+
+    eraserButton.textContent = isErasing
+      ? "Use Brush"
+      : "Eraser";
+  });
+
+  brushColor.addEventListener("input", () => {
+    isErasing = false;
+    eraserButton.textContent = "Eraser";
+  });
+
+  clearWhiteboardButton.addEventListener("click", clearWhiteboard);
+
+ 
+
+  $("createMeeting").addEventListener("click", createNewMeeting);
+
+  fileInput.addEventListener("change", updateFileButtons);
+  uploadFileButton.addEventListener("click", uploadMeetingFile);
+  refreshFilesButton.addEventListener("click", loadSharedFiles);
+
+  $("startCamera").addEventListener("click", startCamera);
+  $("startCall").addEventListener("click", startCall);
+  $("toggleMic").addEventListener("click", () => {
+    if (!localStream) return;
+    micEnabled = !micEnabled;
+    localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+    updateLocalControls();
+  });
+  $("toggleCamera").addEventListener("click", () => {
+    if (!localStream) return;
+    cameraEnabled = !cameraEnabled;
+    localStream.getVideoTracks().forEach(t => t.enabled = cameraEnabled);
+    updateLocalControls();
+  });
+  $("shareScreen").addEventListener("click", startScreenShare);
+  $("stopShare").addEventListener("click", stopScreenShare);
+  $("leaveMeeting").addEventListener("click", leaveMeeting);
+  $("rejoinMeeting").addEventListener("click", rejoinMeeting);
+  $("endMeeting").addEventListener("click", endMeeting);
+
+  socket = io({ auth: { token: TOKEN } });
+socket.on("whiteboard-draw", (data) => {
+  if (!data) return;
+  drawWhiteboardLine(data);
+  whiteboardMessage.textContent = "Receiving shared drawings.";
+});
+socket.on("whiteboard-clear", () => {
+  clearLocalWhiteboard();
+  whiteboardMessage.textContent = "Whiteboard cleared.";
+});
+  socket.on("connect", async () => {
+    showError("");
+    if (!MEETING_CODE) {
+      setStatus("Connected to server — create a new meeting to begin");
+      updateButtons();
+      updateFileButtons();
+      return;
+    }
+    setStatus("Connected to server — joining meeting...");
+    try {
+      await emitWithAck("join-meeting-room", MEETING_CODE);
+      joined = true;
+      setStatus("Joined meeting — waiting for call");
+      updateButtons();
+      updateFileButtons();
+      broadcastStatus();
+      await loadSharedFiles();
+    } catch (err) {
+      setStatus("Server connected, meeting join failed");
+      showError(err.message);
+    }
+  });
+
+  socket.on("disconnect", (reason) => {
+    joined = false;
+    setStatus(`Disconnected from server (${reason}) — reconnecting...`);
+    updateButtons();
+  });
+  socket.on("connect_error", (err) => {
+    setStatus("Server connection failed");
+    showError(`Server/Auth error: ${err.message}`);
+  });
+
+  socket.on("participants-updated", (data) => {
+    if (Array.isArray(data)) renderParticipants(data);
+    else if (data && Array.isArray(data.participants)) renderParticipants(data.participants);
+  });
+  socket.on("webrtc-offer", handleOffer);
+  socket.on("webrtc-answer", handleAnswer);
+  socket.on("webrtc-ice-candidate", handleIceCandidate);
+
+  socket.on("participant-left", () => {
+    // The previous peer connection cannot be reused for a fresh participant session.
+    closePeerConnection();
+    setStatus("Other participant left — waiting for rejoin");
+  });
+
+  socket.on("participant-status-updated", handleParticipantStatus);
+
+  socket.on("participant-joined", async () => {
+    if (!IS_HOST || !joined || !localStream) return;
+    setStatus("Participant rejoined — reconnecting call...");
+    await startCall();
+  });
+
+  socket.on("meeting-ended", () => {
+    joined = false;
+    stopLocalMedia();
+    closePeerConnection();
+    renderParticipants([]);
+    setStatus("Host ended the meeting");
+    showError("This meeting has been ended by the host.");
+    updateButtons();
+  });
+
+  updateButtons();
+  updateFileButtons();
+})();
+</script>
+</body>
+</html>

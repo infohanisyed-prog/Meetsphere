@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeetSphere — Glassmorphism Video Collaboration Platform</title>
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <div class="ms-ambient" aria-hidden="true">
+    <div class="ms-orb ms-orb-1"></div>
+    <div class="ms-orb ms-orb-2"></div>
+    <div class="ms-orb ms-orb-3"></div>
+  </div>
+
+  <!-- Unified Glass Navbar -->
+  <div class="ms-navbar-wrap">
+    <header class="ms-navbar">
+      <a href="index.html" class="ms-brand">
+        <span class="ms-brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+        </span>
+        <span>MeetSphere</span>
+      </a>
+
+      <nav class="ms-nav-links" aria-label="Main navigation">
+        <a href="index.html" class="ms-nav-link active">Home</a>
+        <a href="#features" class="ms-nav-link">Features</a>
+        <a href="#how-it-works" class="ms-nav-link">How It Works</a>
+        <a href="dashboard.html" class="ms-nav-link">Workspace</a>
+        <a href="meeting.html" class="ms-nav-link">Studio</a>
+      </nav>
+
+      <div class="ms-nav-actions">
+        <button type="button" class="btn btn-glass btn-icon" data-theme-toggle aria-label="Toggle theme"></button>
+        <div data-nav-auth style="display:flex;align-items:center;gap:8px;">
+          <a href="login.html" class="btn btn-ghost btn-sm btn-pill">Sign In</a>
+          <a href="login.html?mode=register" class="btn btn-primary btn-sm btn-pill">Get Started</a>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main class="ms-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="ms-badge ms-badge-accent">
+              <span class="ms-dot ms-dot-live"></span>
+              LiveKit SFU Video • Persistent Whiteboard • File Vault • Chat
+            </span>
+          </div>
+
+          <h1 class="hero-title">
+            Face-to-face collaboration, <span class="text-gradient">reimagined in glass.</span>
+          </h1>
+
+          <p class="hero-lead">
+            Host low-latency HD meetings, sketch ideas together on a persistent whiteboard, message in real time, and share files securely — right in your browser with zero installs.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="dashboard.html" id="primaryHeroCta" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+              Start a Meeting
+            </a>
+            <a href="login.html?mode=register" id="secondaryHeroCta" class="btn btn-glass btn-lg">
+              Create Free Account
+            </a>
+          </div>
+
+          <div class="glass-card quick-join-card">
+            <div class="quick-join-label">
+              <span>Have a meeting code? Join as member or guest</span>
+              <span class="mono" style="font-size:11px;">INSTANT ACCESS</span>
+            </div>
+            <form id="quickJoinForm" class="quick-join-form">
+              <div class="ms-input-wrap">
+                <span class="ms-input-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input
+                  id="quickJoinCode"
+                  type="text"
+                  maxlength="120"
+                  class="ms-input ms-input-has-icon"
+                  placeholder="Enter code or paste invite link"
+                  autocomplete="off"
+                >
+              </div>
+              <button type="submit" id="quickJoinBtn" class="btn btn-primary">Join Room</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Glassmorphism Live Studio Preview -->
+        <div class="glass-card-elevated studio-preview" aria-label="MeetSphere Studio Preview">
+          <div class="preview-topbar">
+            <div class="preview-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="ms-badge mono" style="font-size:11.5px;">ROOM • MS-9F4A2C</span>
+            <span class="ms-badge ms-badge-success">
+              <span class="ms-dot ms-dot-live"></span> 04:18
+            </span>
+          </div>
+
+          <div class="preview-tiles">
+            <div class="preview-tile speaking">
+              <span class="ms-badge ms-badge-success" style="align-self:flex-start;padding:2px 8px;font-size:10.5px;">Host</span>
+              <div class="preview-avatar">AK</div>
+              <div class="preview-tile-meta">
+                <span>Ayesha Khan</span>
+                <span>Speaking</span>
+              </div>
+            </div>
+
+            <div class="preview-tile">
+              <span class="ms-badge" style="align-self:flex-start;padding:2px 8px;font-size:10.5px;">Screen</span>
+              <div class="preview-avatar">DL</div>
+              <div class="preview-tile-meta">
+                <span>Daniel Lin</span>
+                <span>Mic On</span>
+              </div>
+            </div>
+
+            <div class="preview-tile">
+              <span></span>
+              <div class="preview-avatar">SR</div>
+              <div class="preview-tile-meta">
+                <span>Sara Raza</span>
+                <span>Camera HD</span>
+              </div>
+            </div>
+
+            <div class="preview-tile">
+              <span class="ms-badge" style="align-self:flex-start;padding:2px 8px;font-size:10.5px;">Guest</span>
+              <div class="preview-avatar">OM</div>
+              <div class="preview-tile-meta">
+                <span>Omar Malik</span>
+                <span>✋ Raised Hand</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-collab-strip">
+            <div class="glass-subtle preview-mini-card">
+              <div class="preview-mini-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              </div>
+              <div>
+                <strong style="display:block;font-size:12.5px;">Persistent Whiteboard</strong>
+                <span style="color:var(--text-muted);font-size:11.5px;">Saved in PostgreSQL</span>
+              </div>
+            </div>
+
+            <div class="glass-subtle preview-mini-card">
+              <div class="preview-mini-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div>
+                <strong style="display:block;font-size:12.5px;">Real-Time Vault</strong>
+                <span style="color:var(--text-muted);font-size:11.5px;">sprint-spec.pdf • 2.4 MB</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-dock" aria-hidden="true">
+            <span class="preview-dock-pill active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </span>
+            <span class="preview-dock-pill active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+            </span>
+            <span class="preview-dock-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            <span class="preview-dock-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="preview-dock-pill end">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section-block">
+      <div class="section-header">
+        <span class="ms-badge ms-badge-accent">UNIFIED COLLABORATION SUITE</span>
+        <h2>Everything your room needs, built into one studio</h2>
+        <p>No tab-switching between video calls, chat apps, whiteboards, and file drives.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="glass-card feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          </div>
+          <h3>LiveKit SFU Video &amp; Screen Share</h3>
+          <p>Multi-participant WebRTC streaming powered by LiveKit Cloud with dedicated screen-share spotlight tiles and live audio.</p>
+        </article>
+
+        <article class="glass-card feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          </div>
+          <h3>Persistent Live Whiteboard</h3>
+          <p>Draw together with synchronized strokes stored in PostgreSQL so late joiners see the entire board immediately.</p>
+        </article>
+
+        <article class="glass-card feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3>Persistent Chat &amp; Reactions</h3>
+          <p>Send persistent room messages, raise your hand to speak, and trigger floating live emoji reactions across the stage.</p>
+        </article>
+
+        <article class="glass-card feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3>Real-Time 25 MB File Vault</h3>
+          <p>Upload documents and media with instant Socket.IO sync, uploader attribution, and automatic cleanup when rooms close.</p>
+        </article>
+
+        <article class="glass-card feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          </div>
+          <h3>Pre-Verified Guest Links</h3>
+          <p>Invited guests preview the meeting title and host name before joining with a display name — zero account friction.</p>
+        </article>
+
+        <article class="glass-card feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Host Moderation Controls</h3>
+          <p>Lock rooms against uninvited entries, remotely mute noisy microphones, remove disruptive participants, or end sessions for all.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- How It Works Flow -->
+    <section id="how-it-works" class="section-block">
+      <div class="section-header">
+        <span class="ms-badge">SEAMLESS WORKFLOW</span>
+        <h2>From lobby to live collaboration in seconds</h2>
+        <p>A clean, predictable flow designed for both registered hosts and invited guests.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="glass-card step-card">
+          <span class="step-num">STEP 01</span>
+          <h3>Open Your Workspace</h3>
+          <p>Sign in to your MeetSphere Workspace, check your camera and microphone devices, and manage all your active or past rooms.</p>
+        </div>
+
+        <div class="glass-card step-card">
+          <span class="step-num">STEP 02</span>
+          <h3>Share the Invite Link</h3>
+          <p>Copy your unique 10-character room code or direct invite URL. Registered members and guests join from any modern browser.</p>
+        </div>
+
+        <div class="glass-card step-card">
+          <span class="step-num">STEP 03</span>
+          <h3>Collaborate in the Studio</h3>
+          <p>Switch effortlessly between the HD video grid and persistent whiteboard while chatting, reacting, and sharing files.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="glass-card-elevated cta-banner">
+      <h2>Ready to host your next session?</h2>
+      <p>Create a free host account or jump straight into an active meeting room with a code.</p>
+      <div class="cta-banner-actions">
+        <a href="dashboard.html" class="btn btn-primary btn-lg">Open Workspace</a>
+        <a href="meeting.html" class="btn btn-glass btn-lg">Join as Guest</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="ms-container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <strong>MeetSphere</strong>
+        <span>•</span>
+        <span id="apiHealthBadge" class="ms-badge" style="padding:3px 10px;font-size:11.5px;">
+          <span class="ms-dot"></span> Checking System...
+        </span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="login.html">Sign In</a>
+        <a href="dashboard.html">Workspace</a>
+        <a href="meeting.html">Meeting Studio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/home.js"></script>
+</body>
+</html>
